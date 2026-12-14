@@ -1,0 +1,18 @@
+{
+  "name": "the-christmas-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Christmas Game - A Magical Christmas Pixel-Art Platformer",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
+  }
+}

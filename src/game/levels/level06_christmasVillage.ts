@@ -1,0 +1,96 @@
+import { LevelDef } from '../../engine/types';
+import { dec, giftArc, giftRow, groundSeg, makeGift, plat, snowballPatrol } from './levelHelpers';
+
+export const level06ChristmasVillage: LevelDef = {
+  index: 5,
+  stageNumber: 6,
+  biome: 'christmas_village',
+  name: 'Christmas Village',
+  subtitle: 'Glowing alpine markets, warm chimney drafts & snowy chalet roofs',
+  description: 'Explore a lively winter holiday town! Ride warm bakery chimney updrafts onto snowy chalet rooftops and cross the festive plaza.',
+  track: 'christmas_village',
+  width: 2160,
+  height: 270,
+  spawn: { x: 34, y: 198 },
+  midCheckpoint: { x: 1020, y: 202 },
+  goalX: 2055,
+  goalY: 222,
+  checkpointStart: 5,
+  checkpointEnd: 6,
+  snowDensity: 0.85,
+  platforms: [
+    groundSeg(0, 222, 355, 'snow'),
+    // Balanced 30px market awning -> chalet roof!
+    plat(152, 192, 56, 8, 'roof'),
+    plat(236, 162, 76, 8, 'roof'),
+    plat(392, 206, 58, 9, 'bridge'),
+    // Central Holiday Market Plaza (comfortable 30px staggered roofs!)
+    groundSeg(486, 222, 345, 'snow'),
+    plat(518, 192, 58, 8, 'roof'),
+    plat(602, 162, 70, 8, 'roof'),
+    plat(700, 134, 66, 8, 'roof'),
+    plat(794, 106, 64, 8, 'roof'), // Secret Bell-Tower Rooftop Star!
+    // Festive moving gondola lift over plaza canal
+    plat(866, 198, 54, 9, 'bridge', { moving: { dx: 42, dy: 0, speed: 1.7 } }),
+    // East Village Square (Silent Mid-Stage Lantern!)
+    groundSeg(984, 222, 355, 'snow'),
+    plat(1042, 192, 60, 8, 'roof'),
+    plat(1128, 162, 74, 8, 'roof'),
+    plat(1232, 192, 60, 8, 'roof'),
+    // Snowy Rooftop Skyline Run with Warm Bakery Chimney Updraft!
+    plat(1376, 198, 62, 9, 'roof'),
+    plat(1474, 174, 62, 9, 'roof', { moving: { dx: 0, dy: 22, speed: 1.55 } }),
+    plat(1574, 190, 64, 9, 'roof'),
+    plat(1676, 168, 62, 9, 'roof'),
+    plat(1778, 196, 58, 9, 'bridge'),
+    groundSeg(1868, 222, 292, 'snow'),
+  ],
+  updrafts: [
+    // Warm cozy bakery chimney updraft lifting right onto the chalet roofs!
+    { x: 1340, y: 120, w: 30, h: 120, liftSpeed: -155, color: '#ffe5a8' },
+  ],
+  boostRings: [
+    { x: 1650, y: 154, boostVx: 130, boostVy: -195 },
+  ],
+  collectibles: [
+    ...giftRow('l6', 1, 95, 202, 2, 22, 'small_gift'),
+    ...giftRow('l6', 3, 246, 142, 3, 22, 'small_gift'),
+    makeGift('l6', 6, 418, 182, 'large_gift'),
+    ...giftRow('l6', 7, 612, 142, 3, 22, 'small_gift'),
+    makeGift('l6', 10, 822, 84, 'golden_star', true),
+    makeGift('l6', 11, 888, 172, 'snowflake'),
+    ...giftArc('l6', 12, 1048, 172, 3, 22, 10, 'small_gift'),
+    makeGift('l6', 15, 1162, 140, 'golden_gift'),
+    makeGift('l6', 16, 1402, 176, 'small_gift'),
+    makeGift('l6', 17, 1500, 142, 'large_gift'),
+    makeGift('l6', 18, 1602, 168, 'snowflake'),
+    makeGift('l6', 19, 1702, 146, 'large_gift'),
+    ...giftRow('l6', 20, 1910, 202, 3, 24, 'small_gift'),
+  ],
+  hazards: [
+    snowballPatrol(518, 795, 222, 58),
+    snowballPatrol(1055, 1300, 222, 62),
+    { x: 636, y: 152, w: 14, h: 10, kind: 'icicle' },
+    { x: 1980, y: 212, w: 14, h: 10, kind: 'icicle' },
+  ],
+  decorations: [
+    dec(52, 222, 'village_house', 0),
+    dec(148, 222, 'market_stall'),
+    dec(236, 222, 'village_house', 1),
+    dec(332, 222, 'lamp'),
+    dec(510, 222, 'market_stall'),
+    dec(604, 222, 'village_house', 2),
+    dec(698, 222, 'villager_npc', 0),
+    dec(772, 222, 'snowman'),
+    dec(806, 222, 'lamp'),
+    dec(1038, 222, 'market_stall'),
+    dec(1134, 222, 'village_house', 3),
+    dec(1224, 222, 'villager_npc', 1),
+    dec(1296, 222, 'lamp'),
+    dec(1900, 222, 'village_house', 0),
+    dec(2005, 222, 'snowman'),
+    dec(2028, 222, 'lamp'),
+    dec(2115, 222, 'pine_tree'),
+  ],
+  secrets: [{ x: 786, y: 74, w: 80, h: 42 }],
+};

@@ -1,0 +1,83 @@
+import { LevelDef } from '../../engine/types';
+import { dec, giftArc, giftRow, groundSeg, makeGift, plat, snowballPatrol } from './levelHelpers';
+
+export const level05SnowfallSummit: LevelDef = {
+  index: 4,
+  stageNumber: 5,
+  biome: 'snowfall_summit',
+  name: 'Snowfall Summit',
+  subtitle: 'Gusting alpine winds, fragile ice crags & mountain updrafts',
+  description: 'Brave the alpine gusts! Catch mountain updrafts, cross fragile ice ledges, and soar through starlight rings.',
+  track: 'snowfall_summit',
+  width: 1960,
+  height: 270,
+  spawn: { x: 34, y: 200 },
+  midCheckpoint: { x: 1026, y: 184 },
+  goalX: 1865,
+  goalY: 196,
+  checkpointStart: 4,
+  checkpointEnd: 5,
+  windStrength: -54,
+  windGustPeriod: 5.5,
+  snowDensity: 1.45,
+  hasAurora: true,
+  platforms: [
+    groundSeg(0, 224, 210, 'rock'),
+    groundSeg(248, 202, 120, 'rock'),
+    groundSeg(408, 180, 124, 'rock'),
+    plat(570, 162, 56, 9, 'bridge'),
+    groundSeg(664, 196, 180, 'rock'),
+    // Balanced 30px Eagle Peak climb!
+    plat(716, 166, 52, 8, 'wood'),
+    plat(790, 136, 58, 8, 'rock'),
+    plat(870, 108, 62, 8, 'rock'), // Secret Summit Eagle Peak Star!
+    // Windswept aerial cable bridge
+    plat(888, 194, 54, 9, 'bridge', { moving: { dx: 36, dy: 0, speed: 1.6 } }),
+    groundSeg(996, 204, 200, 'rock'),
+    // Fragile high-altitude ice crags + mountain updraft!
+    plat(1234, 188, 52, 9, 'ice', { slippery: true, fragile: true }),
+    plat(1322, 168, 52, 9, 'rock'),
+    plat(1410, 152, 60, 9, 'bridge'),
+    plat(1506, 174, 54, 9, 'bridge', { moving: { dx: 0, dy: 24, speed: 1.65 } }),
+    groundSeg(1596, 196, 364, 'rock'),
+  ],
+  updrafts: [
+    { x: 1200, y: 118, w: 30, h: 120, liftSpeed: -155, color: '#bfeaff' },
+  ],
+  boostRings: [
+    { x: 1384, y: 136, boostVx: 135, boostVy: -195 },
+  ],
+  collectibles: [
+    ...giftRow('l5', 1, 105, 204, 2, 24, 'small_gift'),
+    makeGift('l5', 3, 302, 180, 'small_gift'),
+    ...giftRow('l5', 4, 440, 158, 2, 24, 'small_gift'),
+    makeGift('l5', 6, 594, 140, 'large_gift'),
+    makeGift('l5', 7, 898, 86, 'golden_star', true),
+    makeGift('l5', 8, 910, 168, 'snowflake'),
+    ...giftArc('l5', 9, 1056, 180, 3, 24, 12, 'small_gift'),
+    makeGift('l5', 12, 1256, 166, 'small_gift'),
+    makeGift('l5', 13, 1344, 146, 'small_gift'),
+    makeGift('l5', 14, 1436, 130, 'golden_gift'),
+    makeGift('l5', 15, 1528, 142, 'snowflake'),
+    ...giftRow('l5', 16, 1662, 176, 3, 24, 'small_gift'),
+  ],
+  hazards: [
+    { x: 468, y: 170, w: 14, h: 10, kind: 'icicle' },
+    snowballPatrol(682, 818, 196, 60),
+    snowballPatrol(1038, 1170, 204, 62),
+    { x: 1732, y: 186, w: 14, h: 10, kind: 'icicle' },
+  ],
+  decorations: [
+    dec(60, 224, 'pine_tree'),
+    dec(160, 224, 'lamp'),
+    dec(274, 202, 'signpost'),
+    dec(496, 180, 'pine_tree'),
+    dec(736, 196, 'lamp'),
+    dec(1050, 204, 'pine_tree'),
+    dec(1152, 204, 'snowman'),
+    dec(1640, 196, 'village_house', 1),
+    dec(1785, 196, 'lamp'),
+    dec(1920, 196, 'pine_tree'),
+  ],
+  secrets: [{ x: 862, y: 76, w: 78, h: 42 }],
+};
