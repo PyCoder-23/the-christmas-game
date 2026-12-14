@@ -22,6 +22,9 @@ export interface SpriteAtlas {
   carolers: HTMLCanvasElement[][]; // 4 young Christmas band kids/teens (singer, bells, drum, trumpet) x 2 gentle play frames
   reindeer: HTMLCanvasElement[]; // 0:idle, 1:blink/wag, 2:nuzzle, 3:happy prance
   reindeerRudolph: HTMLCanvasElement[];
+  flyingSleigh: HTMLCanvasElement[]; // 104x64 ornate pixel-art Christmas sleigh + Santa + gift sack (2 frames)
+  flyingReindeer: HTMLCanvasElement[]; // 64x48 4-frame anatomical galloping reindeer in festive harness
+  flyingRudolph: HTMLCanvasElement[]; // 64x48 4-frame galloping Rudolph with radiant red nose!
   gifts: {
     small: HTMLCanvasElement[];
     large: HTMLCanvasElement;
@@ -1186,6 +1189,469 @@ export function getSpriteAtlas(): SpriteAtlas {
     return c;
   }
 
+  // =========================================================================
+  // 7. PIXEL-ART ORNATE FLYING CHRISTMAS SLEIGH (104x64 -> 52x32 world units)
+  //    Curved golden runners, crimson Victorian scrollwork hull, glowing brass
+  //    prow lantern, overflowing present sack & jolly waving Santa Claus!
+  // =========================================================================
+  function makeFlyingSleigh(): HTMLCanvasElement[] {
+    const build = (frame: number) => {
+      const c = makeCanvas(104, 64);
+      const ctx = c.getContext('2d')!;
+      ctx.imageSmoothingEnabled = false;
+      const OUT = '#1a0e1b';
+      const GOLD_D = '#a86e14';
+      const GOLD_M = '#f2c14e';
+      const GOLD_H = '#fff3b0';
+      const RED_D = '#751120';
+      const RED_M = '#c72436';
+      const RED_H = '#ed4756';
+      const wave = frame === 1 ? -2 : 0;
+
+      // Helper for crisp outlined curved pixel strokes
+      const drawStroke = (
+        pts: () => void,
+        outerW: number,
+        midW: number,
+        colOut: string,
+        colMid: string
+      ) => {
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = colOut;
+        ctx.lineWidth = outerW;
+        ctx.beginPath();
+        pts();
+        ctx.stroke();
+        ctx.strokeStyle = colMid;
+        ctx.lineWidth = midW;
+        ctx.beginPath();
+        pts();
+        ctx.stroke();
+      };
+
+      // --- 1. Back / Far Golden Runner (subtle depth offset) ---
+      drawStroke(
+        () => {
+          ctx.moveTo(12, 54);
+          ctx.lineTo(80, 54);
+          ctx.quadraticCurveTo(96, 54, 96, 40);
+          ctx.quadraticCurveTo(95, 34, 88, 36);
+        },
+        4.5,
+        2.2,
+        OUT,
+        GOLD_D
+      );
+
+      // --- 2. Overflowing Velvet Toy Sack & Wrapped Christmas Presents in Rear! ---
+      // Plush burlap/crimson toy sack behind Santa
+      pxEllipse(ctx, 29, 25, 14, 12, OUT);
+      pxEllipse(ctx, 29, 25, 12.6, 10.6, '#9c6334');
+      pxEllipse(ctx, 25, 26, 7.5, 9, '#734420');
+      pxEllipse(ctx, 32, 23, 7, 7, '#bd824d');
+      // Golden rope tie near top of sack
+      pxRect(ctx, 20, 17, 16, 2.5, GOLD_M);
+      // Colorful wrapped gifts & candy cane peeking joyfully out the top of the sack!
+      // Evergreen gift with gold ribbon
+      pxRect(ctx, 18, 9, 11, 10, OUT);
+      pxRect(ctx, 19, 10, 9, 8, '#1f8a58');
+      pxRect(ctx, 22.5, 10, 2, 8, GOLD_H);
+      pxRect(ctx, 19, 13, 9, 2, GOLD_H);
+      // Blue starlight gift with crimson bow
+      pxRect(ctx, 29, 7, 11, 11, OUT);
+      pxRect(ctx, 30, 8, 9, 9, '#3988cc');
+      pxRect(ctx, 33.5, 8, 2, 9, '#ff5964');
+      pxRect(ctx, 30, 11.5, 9, 2, '#ff5964');
+      // Gold gift peeking on the back
+      pxRect(ctx, 12, 14, 9, 9, OUT);
+      pxRect(ctx, 13, 15, 7, 7, '#f0be43');
+      pxRect(ctx, 15.5, 15, 2, 7, '#d93240');
+      // Cute peppermint candy cane sticking out!
+      drawStroke(
+        () => {
+          ctx.moveTo(39, 18);
+          ctx.lineTo(42, 9);
+          ctx.arc(44.5, 9.5, 2.6, Math.PI, 0, false);
+        },
+        4,
+        2,
+        OUT,
+        '#ffffff'
+      );
+      pxRect(ctx, 40, 11, 2, 2, '#e6394c');
+      pxRect(ctx, 41, 15, 2, 2, '#e6394c');
+
+      // --- 3. Detailed Lore-Accurate Santa Claus Seated Proudly in the Sleigh! ---
+      // Drooping Santa hat tail & bouncing pom-pom streaming back in the wind!
+      const pomY = 12 + (frame === 1 ? -1.5 : 0.8);
+      pxEllipse(ctx, 46, 11, 5.5, 3.6, OUT);
+      pxEllipse(ctx, 46, 11, 4.3, 2.5, RED_D);
+      pxCirc(ctx, 41, pomY, 3.8, OUT);
+      pxCirc(ctx, 41, pomY, 2.8, '#ffffff');
+
+      // Round crimson velvet Santa torso + white fur shoulder mantle
+      pxEllipse(ctx, 57, 29, 10, 9, OUT);
+      pxEllipse(ctx, 57, 29, 8.8, 7.8, RED_M);
+      pxEllipse(ctx, 60, 28, 5, 6, RED_H);
+      pxEllipse(ctx, 57, 23, 9.5, 3.5, '#f5faff'); // lush fur capelet!
+      // Santa's head, rosy cheeks, cherry nose, gold spectacles & flowing snow-white beard!
+      pxEllipse(ctx, 58, 16, 7.5, 6.8, OUT);
+      pxEllipse(ctx, 58, 16, 6.4, 5.7, '#ffcfb0');
+      pxCirc(ctx, 53, 16, 2.5, '#eef5fc'); // silver hair & sideburns
+      pxEllipse(ctx, 61, 17, 2.2, 1.6, '#ff8599'); // rosy cheek
+      pxRect(ctx, 60, 13.5, 2, 2, '#1a233d'); // twinkling eye
+      pxRect(ctx, 60, 13.5, 1, 1, '#ffffff');
+      pxRect(ctx, 59, 15.2, 4, 1, GOLD_M); // gold spectacle rim
+      // Flowing layered snow-white Santa beard blowing softly back
+      pxEllipse(ctx, 59, 21.5, 7.6, 5.2, OUT);
+      pxEllipse(ctx, 59, 21.5, 6.5, 4.2, '#e3effc');
+      pxEllipse(ctx, 60, 20.5, 5.2, 3.2, '#ffffff');
+      // Cherry red nose & white mustache
+      pxCirc(ctx, 64, 16.2, 1.9, '#eb4c5e');
+      pxEllipse(ctx, 62.5, 18.2, 3.4, 1.5, '#ffffff');
+      // Plush crimson Santa hat & scalloped white fur headband
+      pxEllipse(ctx, 56, 9.5, 8.2, 4.6, OUT);
+      pxEllipse(ctx, 56, 9.5, 7, 3.6, RED_H);
+      pxRect(ctx, 50, 11, 14, 3.2, OUT);
+      pxRect(ctx, 51, 11.6, 12, 2.2, '#ffffff');
+
+      // Santa's waving rear arm (Ho ho ho!) + front arm holding golden reins!
+      pxEllipse(ctx, 52, 20 + wave, 3.4, 5.5, OUT);
+      pxEllipse(ctx, 52, 20 + wave, 2.3, 4.4, RED_H);
+      pxCirc(ctx, 51.5, 15 + wave, 2.8, OUT);
+      pxCirc(ctx, 51.5, 15 + wave, 1.9, '#247d54'); // waving green mitten!
+      // Front arm reaching forward holding the reins
+      pxEllipse(ctx, 67, 27, 5.8, 3.2, OUT);
+      pxEllipse(ctx, 67, 27, 4.6, 2.2, RED_H);
+      pxCirc(ctx, 72, 27.5, 2.6, OUT);
+      pxCirc(ctx, 72, 27.5, 1.8, '#247d54');
+
+      // --- 4. Ornate Victorian Crimson & Gold Sleigh Chariot Hull! ---
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(8, 22); // sweeping high curled backrest
+      ctx.quadraticCurveTo(5, 34, 14, 44);
+      ctx.lineTo(72, 45);
+      ctx.quadraticCurveTo(86, 44, 89, 30); // curved front prow
+      ctx.quadraticCurveTo(82, 27, 75, 33); // sculpted dip for dashboard
+      ctx.lineTo(54, 34); // side rim
+      ctx.quadraticCurveTo(44, 34, 39, 25); // rear bench curve
+      ctx.quadraticCurveTo(22, 26, 13, 18);
+      ctx.quadraticCurveTo(7, 17, 8, 22);
+      ctx.closePath();
+
+      // Rich layered lacquer gradient + dark outline
+      const hullG = ctx.createLinearGradient(0, 20, 0, 46);
+      hullG.addColorStop(0, RED_H);
+      hullG.addColorStop(0.55, RED_M);
+      hullG.addColorStop(1, RED_D);
+      ctx.fillStyle = hullG;
+      ctx.fill();
+      ctx.strokeStyle = OUT;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // Gleaming gilded antique-gold trim rim & decorative side filigree scrollwork!
+      ctx.clip();
+      ctx.fillStyle = RED_D;
+      ctx.fillRect(10, 40, 78, 6); // underside shadow
+      ctx.fillStyle = GOLD_M;
+      ctx.fillRect(14, 38, 68, 2.2); // lower gold pinstripe
+      // Ornamental gilded scroll medallions along the sleigh side panel!
+      ctx.strokeStyle = GOLD_H;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(28, 34, 4.2, 0, Math.PI * 1.6);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(52, 39, 3.6, Math.PI, Math.PI * 2.5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(71, 37, 4, 0, Math.PI * 1.5);
+      ctx.stroke();
+      ctx.restore();
+
+      // Golden upper rail highlight tracing the sleigh curve
+      drawStroke(
+        () => {
+          ctx.moveTo(10, 19);
+          ctx.quadraticCurveTo(22, 26, 39, 25);
+          ctx.quadraticCurveTo(44, 34, 54, 34);
+          ctx.lineTo(75, 33);
+          ctx.quadraticCurveTo(82, 27, 88, 30);
+        },
+        3.2,
+        1.5,
+        GOLD_D,
+        GOLD_H
+      );
+
+      // --- 5. Glowing Brass Sleigh Prow Lantern mounted on the front tip! ---
+      pxRect(ctx, 85, 22, 7, 9, OUT);
+      pxRect(ctx, 86, 23, 5, 7, '#ffe885');
+      pxRect(ctx, 87.5, 24, 2, 4.5, '#ffffff');
+      pxRect(ctx, 85, 21, 7, 2, GOLD_M);
+      pxRect(ctx, 85, 30, 7, 2, GOLD_D);
+
+      // --- 6. Ornate Sweeping Front Golden Runner & Scrollwork Struts! ---
+      // Vertical decorative struts joining hull to runner
+      for (const stx of [24, 48, 70]) {
+        drawStroke(
+          () => {
+            ctx.moveTo(stx, 44);
+            ctx.quadraticCurveTo(stx + 3, 50, stx - 1, 56);
+          },
+          4,
+          1.8,
+          OUT,
+          GOLD_M
+        );
+      }
+      // Sweeping front runner blade with classic spiral curl!
+      drawStroke(
+        () => {
+          ctx.moveTo(10, 56);
+          ctx.lineTo(80, 56);
+          ctx.quadraticCurveTo(99, 56, 99, 41);
+          ctx.quadraticCurveTo(98, 33, 90, 35);
+          ctx.quadraticCurveTo(86, 37, 89, 41);
+        },
+        5.5,
+        2.8,
+        OUT,
+        GOLD_M
+      );
+      // Specular white-gold glint on runner
+      ctx.strokeStyle = GOLD_H;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(14, 55.2);
+      ctx.lineTo(80, 55.2);
+      ctx.quadraticCurveTo(97, 55, 98, 42);
+      ctx.stroke();
+
+      return c;
+    };
+    return [build(0), build(1)];
+  }
+
+  // =========================================================================
+  // 8. PIXEL-ART ANATOMICAL GALLOPING FLYING REINDEER (64x48 -> 32x24 world units)
+  //    4 Fluid Gallop Frames: 0=extended leap, 1=gathering tuck, 2=airbound lift, 3=reaching stride
+  //    Detailed branching antlers, crimson jingle-bell harness, shaded coat & glowing Rudolph nose!
+  // =========================================================================
+  function makeFlyingReindeer(rudolph: boolean): HTMLCanvasElement[] {
+    const build = (frame: number) => {
+      const c = makeCanvas(64, 48);
+      const ctx = c.getContext('2d')!;
+      ctx.imageSmoothingEnabled = false;
+      const OUT = '#1c1119';
+      const COAT_D = '#6e3a1e';
+      const COAT_M = '#a35f38';
+      const COAT_H = '#cc8656';
+      const CREAM = '#f0d3b0';
+
+      // Organic body pitch & bounce across the 4-frame gallop cycle
+      const bodyY = frame === 0 ? 22 : frame === 1 ? 24 : frame === 2 ? 21 : 23;
+      const headY = frame === 0 ? 14 : frame === 1 ? 16 : frame === 2 ? 13 : 15;
+
+      // Helper for jointed anatomical pixel legs (hip -> knee -> hoof!)
+      const drawLeg = (
+        x0: number,
+        y0: number,
+        x1: number,
+        y1: number,
+        x2: number,
+        y2: number,
+        furColor: string
+      ) => {
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        // Dark pixel outline
+        ctx.strokeStyle = OUT;
+        ctx.lineWidth = 5.4;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        // Shaded deer leg fill
+        ctx.strokeStyle = furColor;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        // Crisp dark cloven hoof tip
+        pxCirc(ctx, x2, y2, 1.9, '#241512');
+      };
+
+      // Leg kinematics for all 4 fluid galloping frames
+      const poses = [
+        // 0: Full majestic mid-air leap (front stretched forward, back stretched behind!)
+        {
+          bh: [16, bodyY + 4, 8, bodyY + 11, 4, bodyY + 16],
+          fh: [18, bodyY + 4, 11, bodyY + 12, 7, bodyY + 17],
+          bf: [37, bodyY + 3, 47, bodyY + 5, 53, bodyY + 9],
+          ff: [39, bodyY + 3, 49, bodyY + 3, 56, bodyY + 6],
+        },
+        // 1: Gathering stride (legs swinging smoothly inward!)
+        {
+          bh: [16, bodyY + 4, 14, bodyY + 12, 10, bodyY + 18],
+          fh: [18, bodyY + 4, 17, bodyY + 13, 15, bodyY + 19],
+          bf: [37, bodyY + 3, 43, bodyY + 10, 41, bodyY + 16],
+          ff: [39, bodyY + 3, 46, bodyY + 10, 47, bodyY + 16],
+        },
+        // 2: Tucked powerful bound!
+        {
+          bh: [16, bodyY + 4, 21, bodyY + 11, 20, bodyY + 16],
+          fh: [18, bodyY + 4, 24, bodyY + 12, 24, bodyY + 17],
+          bf: [37, bodyY + 3, 40, bodyY + 11, 34, bodyY + 15],
+          ff: [39, bodyY + 3, 43, bodyY + 10, 38, bodyY + 15],
+        },
+        // 3: Reaching forward into the next bound!
+        {
+          bh: [16, bodyY + 4, 11, bodyY + 12, 9, bodyY + 17],
+          fh: [18, bodyY + 4, 15, bodyY + 13, 13, bodyY + 18],
+          bf: [37, bodyY + 3, 45, bodyY + 8, 50, bodyY + 13],
+          ff: [39, bodyY + 3, 48, bodyY + 6, 54, bodyY + 11],
+        },
+      ];
+      const leg = poses[frame];
+
+      // --- 1. Far-side Legs (shaded darker for true depth!) ---
+      drawLeg(leg.bh[0], leg.bh[1], leg.bh[2], leg.bh[3], leg.bh[4], leg.bh[5], COAT_D);
+      drawLeg(leg.bf[0], leg.bf[1], leg.bf[2], leg.bf[3], leg.bf[4], leg.bf[5], COAT_D);
+
+      // --- 2. Branching Multi-Tine Antlers (drawn crisp above head!) ---
+      const ax = 43;
+      const ay = headY - 2;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = OUT;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(ax - 3, ay - 9);
+      ctx.moveTo(ax - 2, ay - 5);
+      ctx.lineTo(ax - 7, ay - 7);
+      ctx.moveTo(ax + 4, ay);
+      ctx.lineTo(ax + 6, ay - 10);
+      ctx.moveTo(ax + 5, ay - 6);
+      ctx.lineTo(ax + 10, ay - 8);
+      ctx.moveTo(ax + 5, ay - 4);
+      ctx.lineTo(ax + 1, ay - 8);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#ebd0a4';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(ax - 3, ay - 9);
+      ctx.moveTo(ax - 2, ay - 5);
+      ctx.lineTo(ax - 7, ay - 7);
+      ctx.moveTo(ax + 4, ay);
+      ctx.lineTo(ax + 6, ay - 10);
+      ctx.moveTo(ax + 5, ay - 6);
+      ctx.lineTo(ax + 10, ay - 8);
+      ctx.moveTo(ax + 5, ay - 4);
+      ctx.lineTo(ax + 1, ay - 8);
+      ctx.stroke();
+
+      // --- 3. Sculpted Muscular Reindeer Body, Fluffy Tail & Arched Neck! ---
+      // Flicking snowy white tail
+      const tailLift = frame === 0 || frame === 2 ? -2 : 0;
+      pxEllipse(ctx, 11.5, bodyY - 2 + tailLift, 4, 2.6, OUT);
+      pxEllipse(ctx, 11.5, bodyY - 2 + tailLift, 2.8, 1.7, '#faf5ee');
+
+      // Sculpted torso (slightly tapered waist + strong chest & haunches!)
+      pxEllipse(ctx, 28, bodyY + 1, 15.8, 7.6, OUT);
+      pxEllipse(ctx, 28, bodyY + 1, 14.5, 6.4, COAT_M);
+      // Haunch & chest musculature shading
+      pxEllipse(ctx, 19, bodyY + 1, 6.5, 5.8, COAT_M);
+      pxEllipse(ctx, 37, bodyY + 0.5, 6.2, 5.8, COAT_M);
+      pxEllipse(ctx, 29, bodyY - 2.6, 12.2, 2.6, COAT_H); // moonlit top back!
+      pxEllipse(ctx, 28, bodyY + 5.2, 10.5, 2.5, CREAM); // fluffy cream underbelly!
+
+      // Festive Crimson Leather Saddle Strap & Twinkling Golden Jingle Bells!
+      ctx.fillStyle = '#c92638';
+      ctx.fillRect(24, bodyY - 5, 6, 12);
+      ctx.fillStyle = '#ffe078';
+      ctx.fillRect(25, bodyY - 4, 4, 1.5);
+      pxCirc(ctx, 27, bodyY + 0.5, 1.5, '#ffe885');
+      pxCirc(ctx, 27, bodyY + 4.5, 1.5, '#ffe885');
+
+      // Graceful Arched Deer Neck & Fluffy Cream Chest Ruff
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = OUT;
+      ctx.lineWidth = 10.8;
+      ctx.beginPath();
+      ctx.moveTo(39, bodyY);
+      ctx.lineTo(44, headY + 2);
+      ctx.stroke();
+      ctx.strokeStyle = COAT_M;
+      ctx.lineWidth = 8.4;
+      ctx.beginPath();
+      ctx.moveTo(39, bodyY);
+      ctx.lineTo(44, headY + 2);
+      ctx.stroke();
+      // Fluffy cream chest mane
+      pxEllipse(ctx, 42.5, bodyY - 1.5, 3.6, 4.4, CREAM);
+
+      // Festive Crimson Bell Collar around neck!
+      ctx.strokeStyle = '#d93240';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(39, bodyY - 3);
+      ctx.lineTo(46, bodyY - 1);
+      ctx.stroke();
+      pxCirc(ctx, 45.5, bodyY + 0.8, 2.1, '#ffe078');
+      pxRect(ctx, 44.8, bodyY, 1, 1, '#ffffff');
+
+      // --- 4. Near-side Galloping Legs (in front of torso!) ---
+      drawLeg(leg.fh[0], leg.fh[1], leg.fh[2], leg.fh[3], leg.fh[4], leg.fh[5], COAT_M);
+      drawLeg(leg.ff[0], leg.ff[1], leg.ff[2], leg.ff[3], leg.ff[4], leg.ff[5], COAT_H);
+
+      // --- 5. Expressive Sculpted Deer Head, Perked Ear & Radiant Nose! ---
+      // Alert perked ear
+      pxEllipse(ctx, 40.5, headY - 1.5, 3.4, 1.9, OUT);
+      pxEllipse(ctx, 40.5, headY - 1.5, 2.4, 1.1, COAT_H);
+      // Head cranium & tapered muzzle
+      pxEllipse(ctx, 46.5, headY + 1, 6.2, 4.8, OUT);
+      pxEllipse(ctx, 52.5, headY + 2.4, 5.2, 3.2, OUT);
+      pxEllipse(ctx, 46.5, headY + 1, 5.1, 3.8, COAT_H);
+      pxEllipse(ctx, 52.5, headY + 2.4, 4.3, 2.4, CREAM); // soft pale snout!
+      pxEllipse(ctx, 49.5, headY + 0.8, 4.2, 2.2, COAT_H); // bridge of snout
+
+      // Bright expressive deer eye with crisp white glint
+      pxCirc(ctx, 47.5, headY + 0.5, 1.6, '#171f36');
+      pxRect(ctx, 46.8, headY - 0.3, 1, 1, '#ffffff');
+
+      // Crimson Bridle Strap across snout
+      ctx.strokeStyle = '#d93240';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(45, headY + 3.5);
+      ctx.lineTo(52, headY + 3.5);
+      ctx.stroke();
+      pxCirc(ctx, 51, headY + 3.8, 1.1, '#ffe078'); // brass rein ring!
+
+      // Nose (Rudolph's iconic luminous glowing crimson nose vs. dark glossy deer nose!)
+      if (rudolph) {
+        pxCirc(ctx, 57, headY + 1.8, 3.2, '#b8162c');
+        pxCirc(ctx, 57, headY + 1.6, 2.5, '#ff334b');
+        pxRect(ctx, 55.8, headY + 0.5, 1.3, 1.3, '#fff0f3');
+      } else {
+        pxCirc(ctx, 56.6, headY + 1.8, 2.0, '#241412');
+        pxRect(ctx, 55.8, headY + 1.1, 0.9, 0.9, '#6e5854');
+      }
+
+      return c;
+    };
+    return [build(0), build(1), build(2), build(3)];
+  }
+
   const santaRight: HTMLCanvasElement[] = [
     makeSanta(0),
     makeSanta(1),
@@ -1219,6 +1685,9 @@ export function getSpriteAtlas(): SpriteAtlas {
     carolers,
     reindeer: makeReindeer(false),
     reindeerRudolph: makeReindeer(true),
+    flyingSleigh: makeFlyingSleigh(),
+    flyingReindeer: makeFlyingReindeer(false),
+    flyingRudolph: makeFlyingReindeer(true),
     gifts: {
       small: [
         makeGiftSprite(24, 22, '#db3745', '#961c2b', '#ff6978', '#ffd966'),

@@ -366,53 +366,73 @@ export class CoverScene {
   }
 
   private drawSkySleigh(ctx: CanvasRenderingContext2D, reduced: boolean, lighting?: LightingEngine): void {
-    // Graceful continuous loop across the high northern sky!
-    const cycle = (this.time * 0.048) % 1;
-    const sx = -45 + cycle * (NATIVE_W + 120);
-    const sy = 76 - Math.sin(cycle * Math.PI) * 24;
+    // Graceful continuous arc across the high aurora sky with pixel-art Sleigh + 2 galloping Reindeer!
+    const cycle = (this.time * 0.044) % 1;
+    const sx = -135 + cycle * (NATIVE_W + 250);
+    const sy = 88 - Math.sin(cycle * Math.PI) * 24;
+    // Gentle natural flight pitch following the parabolic arc!
+    const pitch = -Math.cos(cycle * Math.PI) * 0.09;
 
-    // Delicate golden stardust ribbon trailing behind Santa's sleigh
+    const atlas = getSpriteAtlas();
+    const sleighW = 46;
+    const sleighH = 28;
+    const deerW = 28;
+    const deerH = 21;
+
+    // Delicate golden & ice-blue stardust wake streaming behind Santa's sleigh runners!
     if (!reduced) {
-      for (let i = 0; i < 20; i++) {
-        const px = sx - 8 - i * 5.5;
-        const py = sy + 4 + Math.sin(this.time * 4.5 + i * 0.6) * 2.6;
-        ctx.globalAlpha = Math.max(0, 0.72 - i * 0.035);
-        ctx.fillStyle = i % 2 === 0 ? '#ffe585' : '#9beeff';
-        ctx.fillRect(px, py, 1.6, 1.6);
+      for (let i = 0; i < 24; i++) {
+        const px = sx - 6 - i * 5.2;
+        const py = sy + sleighH * 0.65 + Math.sin(this.time * 4.5 + i * 0.55) * (2 + i * 0.12);
+        ctx.globalAlpha = Math.max(0, 0.78 - i * 0.032);
+        ctx.fillStyle = i % 3 === 0 ? '#ffe885' : i % 3 === 1 ? '#ffffff' : '#9beeff';
+        const sz = i % 4 === 0 ? 2.1 : 1.4;
+        ctx.fillRect(px, py, sz, sz);
       }
       ctx.globalAlpha = 1;
     }
 
-    // Miniature crimson & gold sleigh silhouette
-    ctx.fillStyle = '#a81f30';
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(pitch);
+
+    const deer1X = sleighW + 8;
+    const deer2X = sleighW + 36;
+    const deer1Y = 3 + Math.sin(this.time * 7.5) * 1.4;
+    const deer2Y = 1 + Math.sin(this.time * 7.5 + 1.6) * 1.4;
+
+    // Crisp taut golden leather reins connecting Santa's hand -> Dasher -> Rudolph!
+    ctx.strokeStyle = 'rgba(255, 224, 125, 0.85)';
+    ctx.lineWidth = 0.9;
     ctx.beginPath();
-    ctx.roundRect(sx - 12, sy, 15, 6, 2);
-    ctx.fill();
-    ctx.strokeStyle = '#ffd966';
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(sx - 13, sy + 7.5);
-    ctx.lineTo(sx + 5, sy + 7.5);
+    ctx.moveTo(sleighW * 0.72, sleighH * 0.43);
+    ctx.quadraticCurveTo(sleighW + 4, sleighH * 0.52, deer1X + deerW * 0.76, deer1Y + deerH * 0.42);
+    ctx.moveTo(deer1X + deerW * 0.45, deer1Y + deerH * 0.48);
+    ctx.quadraticCurveTo(deer1X + deerW + 2, deer1Y + deerH * 0.52, deer2X + deerW * 0.76, deer2Y + deerH * 0.42);
     ctx.stroke();
 
-    // Reins & leaping miniature reindeer with Rudolph's glowing red nose!
-    ctx.strokeStyle = 'rgba(255, 224, 125, 0.65)';
-    ctx.lineWidth = 0.7;
-    ctx.beginPath();
-    ctx.moveTo(sx + 3, sy + 2.5);
-    ctx.lineTo(sx + 32, sy + 1);
-    ctx.stroke();
+    // Ornate pixel-art Santa's Sleigh (2-frame gentle Santa wave!)
+    const sleighFrame = Math.floor(this.time * 1.4) % 2;
+    ctx.drawImage(atlas.flyingSleigh[sleighFrame], 0, 0, sleighW, sleighH);
 
-    ctx.fillStyle = '#6b3e24';
-    ctx.fillRect(sx + 12, sy - 0.5 + Math.sin(this.time * 9) * 1.4, 7, 3.5);
-    ctx.fillRect(sx + 24, sy - 1 + Math.cos(this.time * 9) * 1.4, 7, 3.5);
-    ctx.fillStyle = '#ff334b';
-    ctx.beginPath();
-    ctx.arc(sx + 32.5, sy + Math.cos(this.time * 9) * 1.4, 1.9, 0, Math.PI * 2);
-    ctx.fill();
+    // 4-frame anatomical galloping Dasher & Rudolph (staggered stride phases!)
+    const f1 = Math.floor(this.time * 8.5) % 4;
+    const f2 = Math.floor(this.time * 8.5 + 2) % 4;
+    ctx.drawImage(atlas.flyingReindeer[f1], deer1X, deer1Y, deerW, deerH);
+    ctx.drawImage(atlas.flyingRudolph[f2], deer2X, deer2Y, deerW, deerH);
 
-    if (lighting && sx > 0 && sx < NATIVE_W) {
-      lighting.addLight({ x: sx + 32, y: sy, radius: 28, color: '#ff4258', intensity: 0.45 });
+    // Radiant crimson halo right on Rudolph's nose!
+    const noseX = deer2X + deerW * 0.89;
+    const noseY = deer2Y + deerH * 0.35;
+    if (!reduced) {
+      drawGlow(ctx, noseX, noseY, 13, '#ff334b', 0.6);
+      drawGlow(ctx, sleighW * 0.85, sleighH * 0.41, 14, '#ffe585', 0.45);
+    }
+    ctx.restore();
+
+    if (lighting && sx > -80 && sx < NATIVE_W + 40) {
+      lighting.addLight({ x: sx + deer2X + 24, y: sy + 8, radius: 34, color: '#ff4258', intensity: 0.55 });
+      lighting.addLight({ x: sx + sleighW * 0.85, y: sy + 12, radius: 36, color: '#ffdc78', intensity: 0.45 });
     }
   }
 

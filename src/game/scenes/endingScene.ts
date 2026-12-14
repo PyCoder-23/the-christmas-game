@@ -508,82 +508,74 @@ export class EndingScene {
     }
     ctx.globalAlpha = 1;
 
-    // SANTA'S ORNATE CRIMSON & GOLD SLEIGH + GALLOPING REINDEER TEAM!
-    const frac = Math.min(1, t / 5.4);
-    const sx = lerp(52, 432, frac);
-    const sy = 104 - Math.sin(frac * Math.PI) * 32;
+    // HERO PIXEL-ART SANTA'S SLEIGH & 3-REINDEER GALLOPING TEAM SOARING ACROSS THE MOON!
+    const atlas = getSpriteAtlas();
+    const frac = Math.min(1, t / 5.5);
+    const sx = lerp(-125, 445, frac);
+    const sy = 104 - Math.sin(frac * Math.PI) * 34;
+    const pitch = -Math.cos(frac * Math.PI) * 0.11;
 
-    // Shimmering Golden & Cyan Stardust Ribbon Wake!
-    for (let i = 0; i < 34; i++) {
-      const px = sx - 12 - i * 7;
-      const py = sy + 6 + Math.sin(this.time * 5 + i * 0.55) * (3 + i * 0.14);
-      ctx.globalAlpha = Math.max(0, 0.9 - i * 0.026);
+    const sleighW = 56;
+    const sleighH = 34;
+    const deerW = 34;
+    const deerH = 26;
+
+    // Shimmering Golden & Cyan Stardust Ribbon Wake streaming off the golden runners!
+    for (let i = 0; i < 36; i++) {
+      const px = sx - 6 - i * 6.5;
+      const py = sy + sleighH * 0.72 + Math.sin(this.time * 5 + i * 0.5) * (3 + i * 0.14);
+      ctx.globalAlpha = Math.max(0, 0.9 - i * 0.024);
       ctx.fillStyle = i % 3 === 0 ? '#ffe885' : i % 3 === 1 ? '#ffffff' : '#8ceaff';
       const sz = i % 4 === 0 ? 2.6 : 1.7;
       ctx.fillRect(px, py, sz, sz);
     }
     ctx.globalAlpha = 1;
 
-    // Sleigh body, golden curled runners, gift sack & jolly waving Santa!
-    ctx.fillStyle = '#249460'; // gift pile
-    ctx.fillRect(sx - 18, sy - 4, 8, 6);
-    ctx.fillStyle = '#ffe078';
-    ctx.fillRect(sx - 15, sy - 4, 2, 6);
-    // Santa silhouette waving merrily!
-    ctx.fillStyle = '#d9323e';
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(pitch);
+
+    const d1X = sleighW + 8;
+    const d2X = sleighW + 40;
+    const d3X = sleighW + 72;
+    const d1Y = 5 + Math.sin(this.time * 8.5) * 1.8;
+    const d2Y = 3 + Math.sin(this.time * 8.5 + 1.4) * 1.8;
+    const d3Y = 1 + Math.sin(this.time * 8.5 + 2.8) * 1.8;
+
+    // Sweeping golden harness reins connecting Santa's hands through all 3 galloping reindeer!
+    ctx.strokeStyle = 'rgba(255, 224, 125, 0.88)';
+    ctx.lineWidth = 1.05;
     ctx.beginPath();
-    ctx.arc(sx - 4, sy - 3, 5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(sx - 2, sy - 4, 3.2, 0, Math.PI * 2); // snowy beard & hat trim
-    ctx.fill();
-    ctx.fillStyle = '#d9323e';
-    ctx.fillRect(sx - 6, sy - 9, 5, 3);
-    // Sleigh hull
-    ctx.fillStyle = '#b51e30';
-    ctx.beginPath();
-    ctx.roundRect(sx - 22, sy, 26, 10, [3, 6, 4, 4]);
-    ctx.fill();
-    ctx.strokeStyle = '#ffd966';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(sx - 24, sy + 12);
-    ctx.lineTo(sx + 8, sy + 12);
-    ctx.quadraticCurveTo(sx + 13, sy + 11, sx + 12, sy + 7);
+    ctx.moveTo(sleighW * 0.72, sleighH * 0.43);
+    ctx.quadraticCurveTo(sleighW + 4, sleighH * 0.54, d1X + deerW * 0.78, d1Y + deerH * 0.42);
+    ctx.moveTo(d1X + deerW * 0.45, d1Y + deerH * 0.48);
+    ctx.quadraticCurveTo(d1X + deerW + 2, d1Y + deerH * 0.54, d2X + deerW * 0.78, d2Y + deerH * 0.42);
+    ctx.moveTo(d2X + deerW * 0.45, d2Y + deerH * 0.48);
+    ctx.quadraticCurveTo(d2X + deerW + 2, d2Y + deerH * 0.54, d3X + deerW * 0.78, d3Y + deerH * 0.42);
     ctx.stroke();
 
-    // Glowing golden reins + 2 leaping reindeer (Dasher & Rudolph!)
-    ctx.strokeStyle = 'rgba(255, 224, 125, 0.78)';
-    ctx.lineWidth = 0.9;
-    ctx.beginPath();
-    ctx.moveTo(sx + 4, sy + 4);
-    ctx.lineTo(sx + 54, sy + 1);
-    ctx.stroke();
+    // Ornate pixel-art Santa's Sleigh with waving Santa, gifts & brass prow lantern!
+    const sleighFrame = Math.floor(this.time * 1.8) % 2;
+    ctx.drawImage(atlas.flyingSleigh[sleighFrame], 0, 0, sleighW, sleighH);
 
-    const drawSkyDeer = (dx: number, dy: number, rudolph: boolean, phase: number) => {
-      const gallop = Math.sin(this.time * 10 + phase) * 2.5;
-      ctx.fillStyle = '#854c2c';
-      ctx.beginPath();
-      ctx.ellipse(dx, dy + gallop, 6.5, 3.2, -0.1, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillRect(dx + 4, dy - 4 + gallop, 4, 4);
-      ctx.fillStyle = '#e0be8d';
-      ctx.fillRect(dx + 5, dy - 7 + gallop, 1.5, 3.5);
-      ctx.fillRect(dx + 7, dy - 7 + gallop, 1.5, 3);
-      if (rudolph) {
-        ctx.fillStyle = '#ff334b';
-        ctx.beginPath();
-        ctx.arc(dx + 9.5, dy - 2 + gallop, 2.6, 0, Math.PI * 2);
-        ctx.fill();
-        if (!reduced) drawGlow(ctx, dx + 9.5, dy - 2 + gallop, 18, '#ff4258', 0.65);
-      }
-    };
-    drawSkyDeer(sx + 24, sy + 1, false, 0);
-    drawSkyDeer(sx + 46, sy - 1, true, 1.8);
+    // 3-Reindeer Flying Team (Prancer, Dasher & Rudolph leading!) with staggered 4-frame gallop cycles!
+    const f1 = Math.floor(this.time * 9.5) % 4;
+    const f2 = Math.floor(this.time * 9.5 + 1) % 4;
+    const f3 = Math.floor(this.time * 9.5 + 2) % 4;
+    ctx.drawImage(atlas.flyingReindeer[f1], d1X, d1Y, deerW, deerH);
+    ctx.drawImage(atlas.flyingReindeer[f2], d2X, d2Y, deerW, deerH);
+    ctx.drawImage(atlas.flyingRudolph[f3], d3X, d3Y, deerW, deerH);
+
+    // Radiant Rudolph nose beacon & warm brass prow lantern glow!
+    if (!reduced) {
+      drawGlow(ctx, d3X + deerW * 0.89, d3Y + deerH * 0.35, 19, '#ff334b', 0.72);
+      drawGlow(ctx, sleighW * 0.85, sleighH * 0.41, 18, '#ffe585', 0.55);
+    }
+    ctx.restore();
 
     if (lighting) {
-      lighting.addLight({ x: sx + 55, y: sy - 2, radius: 52, color: '#ff4258', intensity: 0.72 });
+      lighting.addLight({ x: sx + d3X + 30, y: sy + 10, radius: 56, color: '#ff4258', intensity: 0.75 });
+      lighting.addLight({ x: sx + sleighW * 0.85, y: sy + 14, radius: 48, color: '#ffde7d', intensity: 0.55 });
       lighting.addLight({ x: 240, y: 88, radius: 112, color: '#ffe8a8', intensity: 0.5 });
     }
   }
